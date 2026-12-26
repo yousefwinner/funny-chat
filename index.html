@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Funny Chat">
+<meta name="theme-color" content="#0e1020">
+<title>Funny Chat</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0e1020; --bg2:#161a33; --card:#1d2242; --ink:#f3f5ff; --dim:#9aa3c7;
+  --acc:#06d6a0; --acc2:#ffd166; --danger:#ef476f; --line:#2b3160;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 80% at 50% 0%,#1a1f3d 0%,var(--bg) 60%);z-index:20;text-align:center}
+.hide{display:none!important}
+h1{font-size:30px;margin:0;letter-spacing:.5px}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:14px;margin:0;line-height:1.7;max-width:340px}
+.btn{border:0;border-radius:16px;padding:15px 22px;font-size:17px;font-weight:700;color:#06121a;
+  background:var(--acc);width:min(340px,90vw);font-family:inherit}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;padding:10px 16px;font-size:14px;border-radius:12px}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5}
+input.code{width:min(340px,90vw);background:var(--bg2);border:1px solid var(--line);border-radius:14px;
+  color:var(--ink);font-size:24px;letter-spacing:8px;text-align:center;padding:14px;font-family:inherit;
+  text-transform:uppercase;-webkit-user-select:text;user-select:text}
+input.code::placeholder{letter-spacing:2px;font-size:16px;color:#6b74a0}
+.codebox{background:var(--bg2);border:1px dashed var(--line);border-radius:18px;padding:18px 26px}
+.codebox b{font-size:38px;letter-spacing:10px;color:var(--acc2)}
+.note{color:var(--dim);font-size:12px;line-height:1.8;max-width:340px}
+a{color:var(--acc)}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  display:flex;align-items:center;gap:8px;z-index:10;pointer-events:none}
+#tag{pointer-events:auto;background:rgba(20,24,48,.82);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:12px;color:var(--dim);backdrop-filter:blur(8px);max-width:60vw;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tag b{color:var(--ink)}
+#hud .spacer{flex:1}
+#mute{width:auto;padding:0 12px;font-size:13px;font-weight:700}
+.iconbtn{pointer-events:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(20,24,48,.82);color:var(--ink);font-size:16px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:8px;align-items:center;z-index:10;
+  background:linear-gradient(to top,rgba(14,16,32,.96) 40%,rgba(14,16,32,0))}
+#bar .row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:nowrap;width:100%}
+#bar .btn{width:auto;padding:11px 14px;font-size:15px;border-radius:14px;flex:1;max-width:150px}
+#tools{display:flex;gap:6px;align-items:center;background:rgba(20,24,48,.82);border:1px solid var(--line);
+  border-radius:16px;padding:6px 8px;backdrop-filter:blur(8px)}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent}
+.sw.on{border-color:#fff}
+#hint{text-align:center;color:var(--dim);font-size:12.5px;pointer-events:none;padding:0 8px;line-height:1.5}
+#toast{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);
+  background:rgba(20,24,48,.95);border:1px solid var(--line);border-radius:14px;padding:10px 16px;
+  font-size:14px;z-index:30;max-width:80vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg2);border-top-left-radius:22px;
+  border-top-right-radius:22px;border-top:1px solid var(--line);padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:10px;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.sheet h3{margin:0;font-size:16px;font-weight:700}
+.sheet .row{display:flex;gap:8px}
+.sheet input[type=text]{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;
+  color:var(--ink);padding:12px;font-size:16px;font-family:inherit;-webkit-user-select:text;user-select:text}
+.sheet .btn{width:auto;flex:1;padding:12px;font-size:15px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick button{background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);
+  padding:10px 4px;font-size:13px;font-family:inherit}
+.rec{background:var(--danger)!important;color:#fff!important}
+#veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hide">
+  <div id="tag">…</div>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="mute" title="كتم الصوت">صوت</button>
+  <button class="iconbtn" id="leave" title="خروج">✕</button>
+</div>
+
+<div id="bar" class="hide"><div id="hint"></div><div class="row" id="rowTools"></div><div class="row" id="rowActions"></div></div>
+<div id="toast"></div>
+
+<!-- home -->
+<div class="screen" id="home">
+  <h1>Funny <span>Chat</span></h1>
+  <p class="sub">كائن صغير بيعيش على شاشتك، تزقّه ناحية حافة الموبايل فيروح لموبايل صاحبك، ومعاه رسالة أو فويس.</p>
+  <button class="btn" id="btnHost">اعمل غرفة</button>
+  <button class="btn ghost" id="btnJoin">ادخل بكود</button>
+  <p class="note">على الآيفون الكائن بيعيش جوه الصفحة (آيفون مش بيسمح بكائن فوق التطبيقات).<br>
+    افتحها من Safari وبعدين «إضافة إلى الشاشة الرئيسية».</p>
+  <p class="note"><a href="https://creature-app-4d17c.web.app" target="_blank" rel="noopener">سياسة الخصوصية</a></p>
+</div>
+
+<!-- join -->
+<div class="screen hide" id="join">
+  <h1>كود الغرفة</h1>
+  <p class="sub">خد الكود من صاحب الموبايل التاني.</p>
+  <input class="code" id="codeIn" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="اكتب الكود هنا" maxlength="16">
+  <button class="btn" id="btnGo">دخول</button>
+  <button class="btn ghost" id="btnBack">رجوع</button>
+</div>
+
+<!-- waiting -->
+<div class="screen hide" id="wait">
+  <h1 id="waitTitle">الغرفة جاهزة</h1>
+  <div class="codebox" id="codeBox"><b id="codeOut">-----</b></div>
+  <p class="sub" id="waitSub">قول الكود لصاحبك…</p>
+  <button class="btn ghost" id="btnCancel">إلغاء</button>
+</div>
+
+<script>
+(()=>{
+"use strict";
+/* ---------- config ---------- */
+const FB_CFG={
+  apiKey:"AIzaSyChFdMUBdPiQ49xP76I5ChPd7qHnlumSZ4",
+  authDomain:"creature-app-4d17c.firebaseapp.com",
+  databaseURL:"https://creature-app-4d17c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"creature-app-4d17c",
+  appId:"1:369124633882:web:8fffd27cafb97580ce50a3"
+};
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const MAXTEXT=60, MAXVOICE=20000, MAXCREATURES=3;
+
+/* ---------- dom ---------- */
+const $=id=>document.getElementById(id);
+const cv=$('c'), ctx=cv.getContext('2d');
+const home=$('home'), joinScr=$('join'), waitScr=$('wait');
+const hud=$('hud'), bar=$('bar'), hintEl=$('hint'), tag=$('tag'), toastEl=$('toast');
+let W=innerWidth,H=innerHeight,DPR=1;
+
+function resize(){
+  DPR=Math.min(2,devicePixelRatio||1);
+  W=innerWidth;H=innerHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize',resize);resize();
+addEventListener('orientationchange',()=>setTimeout(resize,300));
+
+let toastT=0;
+function say(msg,ms=2600){
+  toastEl.textContent=msg;toastEl.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),ms);
+}
+
+/* ---------- state ---------- */
+let ROLE='L';               // L: peer on my right edge (host) · R: peer on my left edge (guest)
+let mode='draw';            // draw | play
+let strokes=[];             // current drawing
+let creatures=[];           // live creatures
+let peerOnline=false;
+let roomCode='';
+let joined=false;
+const seen=new Set();
+const mute=()=>localStorage.getItem('fc_mute')==='1';
+
+/* ---------- helpers ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const now=()=>Date.now();
+
+/* ---------- creature model ---------- */
+function boundsOf(st){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  st.forEach(s=>s.pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}));
+  if(x0>x1){x0=y0=0;x1=y1=1}
+  const w=Math.max(1,x1-x0),h=Math.max(1,y1-y0);
+  return{x:x0,y:y0,w,h};
+}
+function makeCreature(st){
+  const b=boundsOf(st);
+  const k=Math.min(1,240/Math.max(b.w,b.h));
+  const norm=st.map(s=>({color:s.color,w:s.w,fill:s.fill||'',
+    pts:s.pts.map(p=>[(p[0]-b.x)*k,(p[1]-b.y)*k])}));
+  const nb=boundsOf(norm);
+  return{
+    id:Math.random().toString(36).slice(2,10),
+    strokes:norm,
+    bw:clamp(nb.w,20,300), bh:clamp(nb.h,20,300),
+    msg:'', voice:null
+  };
+}
+/* built-in creatures, drawn as strokes so they travel like a drawing */
+function ellipse(cx,cy,rx,ry,color,fill,n=28){
+  const pts=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;pts.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}
+  return{color,w:4,fill,pts};
+}
+const BUILT={
+  cat:()=>[ellipse(50,58,26,24,'#ffd166','#ffd166'),{color:'#ffd166',w:4,fill:'#ffd166',pts:[[28,40],[32,16],[46,34]]},{color:'#ffd166',w:4,fill:'#ffd166',pts:[[72,40],[68,16],[54,34]]},{color:'#ef476f',w:3,fill:'',pts:[[46,56],[54,56]]}],
+  rabbit:()=>[ellipse(50,64,22,22,'#e8e8f0','#e8e8f0'),{color:'#e8e8f0',w:4,fill:'#e8e8f0',pts:[[38,46],[34,8],[48,44]]},{color:'#e8e8f0',w:4,fill:'#e8e8f0',pts:[[62,46],[66,8],[52,44]]},{color:'#ef476f',w:3,fill:'',pts:[[48,62],[52,62]]}],
+  chick:()=>[ellipse(50,56,24,24,'#ffd166','#ffd166'),{color:'#ff9f1c',w:4,fill:'#ff9f1c',pts:[[50,58],[66,64],[50,68]]},{color:'#ff9f1c',w:4,fill:'#ff9f1c',pts:[[38,34],[44,20],[50,34]]}],
+  frog:()=>[ellipse(50,62,26,20,'#06d6a0','#06d6a0'),ellipse(38,40,10,10,'#06d6a0','#06d6a0'),ellipse(62,40,10,10,'#06d6a0','#06d6a0'),{color:'#0b3d2e',w:3,fill:'',pts:[[44,64],[56,64]]}],
+  teddy:()=>[ellipse(50,60,24,24,'#c98b5c','#c98b5c'),ellipse(30,36,10,10,'#c98b5c','#c98b5c'),ellipse(70,36,10,10,'#c98b5c','#c98b5c'),ellipse(50,64,9,7,'#f2d3b3','#f2d3b3')],
+  fish:()=>[ellipse(52,54,26,18,'#118ab2','#118ab2'),{color:'#118ab2',w:4,fill:'#118ab2',pts:[[26,54],[6,38],[6,70]]},{color:'#fff',w:3,fill:'',pts:[[62,48],[62,52]]}]
+};
+function builtStrokes(kind){
+  const base=BUILT[kind]();
+  // scale into a comfortable on-screen size
+  const b=boundsOf(base), target=Math.min(W,H)*0.28;
+  const s=target/Math.max(b.w,b.h);
+  return base.map(st=>({...st,pts:st.pts.map(p=>[p[0]*s,p[1]*s])}));
+}
+
+/* ---------- rendering ---------- */
+let ptr={x:W/2,y:H/2,down:false};
+function drawStrokes(st,scale,ox,oy){
+  st.forEach(s=>{
+    ctx.beginPath();
+    s.pts.forEach((p,i)=>{const x=ox+p[0]*scale,y=oy+p[1]*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    if(s.fill){ctx.closePath();ctx.fillStyle=s.fill;ctx.fill()}
+    ctx.lineWidth=Math.max(1.5,s.w*scale);ctx.strokeStyle=s.color;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  });
+}
+function drawCreature(c){
+  const t=now()/1000;
+  ctx.save();
+  ctx.translate(c.x,c.y);
+  if(c.held){ctx.rotate(Math.sin(t*18)*.06)}
+  else if(c.state==='walk'){ctx.rotate(Math.sin(t*3+c.phase)*.05)}
+  if(c.pop<1){const s=.4+.6*c.pop;ctx.scale(s,s)}
+  // body
+  const bx=-c.bw/2, by=-c.bh/2;
+  drawStrokes(c.strokes,1,bx,by);
+  // feet
+  ctx.fillStyle='#2b3160';
+  const step=Math.sin(t*6+c.phase)*3;
+  ctx.beginPath();ctx.ellipse(-c.bw*0.22,c.bh/2+4+step,6,4,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(c.bw*0.22,c.bh/2+4-step,6,4,0,0,7);ctx.fill();
+  // eyes look at the finger
+  const ex=c.bw*0.22, ey=-c.bh*0.14;
+  const dx=clamp((ptr.x-c.x)/(W*0.6),-1,1), dy=clamp((ptr.y-c.y)/(H*0.6),-1,1);
+  [[-ex,ey],[ex,ey]].forEach(([px,py])=>{
+    ctx.beginPath();ctx.arc(px,py,Math.max(5,c.bw*0.09),0,7);ctx.fillStyle='#fff';ctx.fill();
+    ctx.beginPath();ctx.arc(px+dx*3,py+dy*3,Math.max(2.5,c.bw*0.045),0,7);ctx.fillStyle='#111';ctx.fill();
+  });
+  ctx.restore();
+  // bubble
+  if(c.bubble&&c.bT>now()){
+    ctx.save();
+    ctx.font='600 13px -apple-system,system-ui,sans-serif';
+    const tw=Math.min(W*0.7,ctx.measureText(c.bubble).width+20);
+    const bxx=clamp(c.x-tw/2,8,W-tw-8), byy=Math.max(70,c.y-c.bh/2-34);
+    ctx.fillStyle='rgba(20,24,48,.95)';ctx.strokeStyle='#2b3160';
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(bxx,byy,tw,26,12):ctx.rect(bxx,byy,tw,26);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle='#f3f5ff';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(c.bubble,bxx+tw/2,byy+13);
+    ctx.restore();
+  }
+  // voice badge
+  if(c.voice){
+    ctx.save();ctx.font='16px system-ui';ctx.textAlign='center';
+    ctx.fillText('🔊',c.x+c.bw/2+12,c.y-c.bh/2+4);ctx.restore();
+  }
+}
+function render(){
+  ctx.clearRect(0,0,W,H);
+  // draw the current drawing in draw mode
+  if(mode==='draw'&&strokes.length)drawStrokes(strokes,1,0,0);
+  creatures.forEach(drawCreature);
+  if(mode==='draw'&&!strokes.length&&!creatures.length){
+    ctx.save();ctx.fillStyle='rgba(154,163,199,.35)';ctx.textAlign='center';
+    ctx.font='15px -apple-system,system-ui,sans-serif';
+    ctx.fillText('ارسم كائن صغير بصباعك… أو اختار واحد جاهز',W/2,H*0.45);
+    ctx.restore();
+  }
+  if(zap.t>now()){
+    ctx.save();ctx.strokeStyle='#8be9fd';ctx.lineWidth=2;ctx.globalAlpha=.9;
+    for(let i=0;i<4;i++){
+      ctx.beginPath();
+      let y=zap.y;
+      ctx.moveTo(zap.x0,y);
+      for(let k=1;k<=6;k++){y+=rnd(-14,14);ctx.lineTo(zap.x0+(zap.x1-zap.x0)*k/6,y)}
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  requestAnimationFrame(render);
+}
+let zap={t:0,y:0,x0:0,x1:0};
+
+/* ---------- physics ---------- */
+function step(){
+  const t=now();
+  creatures.forEach(c=>{
+    if(c.state==='gone')return;
+    if(c.pop<1)c.pop=Math.min(1,c.pop+0.08);
+    if(c.bT<t)c.bubble='';
+    if(c.held){c.x=c.hx;c.y=c.hy;return}
+    if(c.state==='walk'){
+      // wander
+      c.wt=(c.wt||0)-1;
+      if(c.wt<=0){c.wt=rnd(40,110);c.vx=rnd(-45,45);c.vy=rnd(-30,30)}
+      // run away from the finger
+      const dx=c.x-ptr.x, dy=c.y-ptr.y, d=Math.hypot(dx,dy);
+      if(ptr.down&&d<110&&d>0.01){c.vx+=dx/d*7;c.vy+=dy/d*7}
+      c.vx*=0.985;c.vy*=0.985;
+      c.x+=c.vx/60;c.y+=c.vy/60;
+      const pad=8;
+      // the edge facing the friend is the way out, the other three are walls
+      if(ROLE==='L'){
+        if(c.x<pad+c.bw/2){c.x=pad+c.bw/2;c.vx=Math.abs(c.vx)}
+      }else{
+        if(c.x>W-pad-c.bw/2){c.x=W-pad-c.bw/2;c.vx=-Math.abs(c.vx)}
+      }
+      if(c.y<pad+70+c.bh/2){c.y=pad+70+c.bh/2;c.vy=Math.abs(c.vy)}
+      if(c.y>H-120-c.bh/2){c.y=H-120-c.bh/2;c.vy=-Math.abs(c.vy)}
+      checkExit(c);
+    }else if(c.state==='fly'){
+      c.x+=c.vx/60;c.y+=c.vy/60;c.vy+=2.2;
+      if(c.x<-c.bw||c.x>W+c.bw||c.y>H+c.bh){c.state='gone'}
+      checkExit(c);
+    }
+  });
+  creatures=creatures.filter(c=>c.state!=='gone');
+}
+setInterval(step,1000/60);
+
+/* ---------- sending / receiving ---------- */
+function serialize(c){
+  return{
+    t:'creature', id:c.id, msg:(c.msg||'').slice(0,MAXTEXT),
+    ...(c.voice?{voice:c.voice}:{}),
+    strokes:c.strokes.map(s=>({color:s.color,w:s.w,fill:s.fill||'',
+      pts:s.pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10])})),
+    bw:c.bw, bh:c.bh, yFrac:clamp(c.y/H,0,1), vx:Math.round(c.vx), vy:Math.round(c.vy), ts:now()
+  };
+}
+function checkExit(c){
+  const peerRight=(ROLE==='L');
+  const edge=peerRight?(W-c.bw/2-2):(c.bw/2+2);
+  const crossing=peerRight?(c.x>=edge&&c.vx>20):(c.x<=edge&&c.vx<-20);
+  if(window.__dbg)console.log('exit?',c.x.toFixed(1),edge.toFixed(1),c.vx.toFixed(1),crossing,'peer',peerOnline,NET.joined);
+  if(!crossing)return;
+  if(peerOnline&&NET.joined){
+    const payload=serialize(c);
+    c.state='gone';
+    NET.send(payload);
+    say('الكائن مشي عند صاحبك');
+  }else{
+    // electric barrier
+    zap={t:now()+520,y:c.y,x0:peerRight?W-16:0,x1:peerRight?W-2:14};
+    c.vx=peerRight?-Math.abs(c.vx)*0.8:Math.abs(c.vx)*0.8;
+    c.x=peerRight?W-c.bw/2-10:c.bw/2+10;
+    c.bubble='صاحبك مش متصل ⚡';c.bT=now()+2600;
+  }
+}
+function cleanDef(m){
+  if(!m||m.t!=='creature')return null;
+  const st=Array.isArray(m.strokes)?m.strokes.filter(s=>s&&Array.isArray(s.pts)&&s.pts.length).map(s=>({
+    color:String(s.color||'#fff').slice(0,20), w:+s.w||4, fill:String(s.fill||'').slice(0,20),
+    pts:s.pts.slice(0,1500).map(p=>[+p[0]||0,+p[1]||0])
+  })).slice(0,80):[];
+  if(!st.length)return null;
+  return{
+    id:String(m.id||'').replace(/[^a-z0-9]/gi,'').slice(0,20)||Math.random().toString(36).slice(2),
+    strokes:st,
+    bw:clamp(+m.bw||100,20,300), bh:clamp(+m.bh||100,20,300),
+    yFrac:clamp(+m.yFrac||.5,0,1), vx:clamp(+m.vx||0,-2000,2000), vy:clamp(+m.vy||0,-2000,2000),
+    msg:String(m.msg||'').slice(0,MAXTEXT),
+    voice:(m.voice&&m.voice.data)?{mime:String(m.voice.mime||'audio/mp4').slice(0,40),data:String(m.voice.data)}:null
+  };
+}
+function receive(m0,key){
+  window.__rx=(window.__rx||0)+1;window.__rxAt=Date.now();
+  const m=cleanDef(m0);if(!m)return;
+  const k=key||m.id;
+  if(seen.has(k))return;seen.add(k);
+  if(seen.size>400)seen.clear();
+  if(mute()){m.msg='';m.voice=null}
+  const fromLeft=(ROLE==='R');
+  const x=fromLeft?m.bw/2+34:W-m.bw/2-34;
+  const speed=clamp(Math.abs(m.vx)*.4,120,260);
+  addCreature({...m,x,y:clamp(m.yFrac*H,90,H-130),vx:fromLeft?speed:-speed,vy:m.vy*.5});
+  say(m.msg?('وصل كائن: '+m.msg):'وصل كائن جديد',2600);
+  if(m.voice)say('فيه فويس — دوس على الكائن عشان تسمعه',3400);
+  if(navigator.vibrate)navigator.vibrate(30);
+}
+function addCreature(def){
+  console.log('ADD_CREATURE',def.id,Date.now());
+  const c={...def,state:'walk',pop:0,held:false,phase:rnd(0,6),bubble:def.msg||'',bT:now()+6500,wt:0};
+  creatures.push(c);
+  const alive=creatures.filter(k=>k.state!=='gone');
+  if(alive.length>MAXCREATURES){const old=alive[0];creatures=creatures.filter(k=>k!==old);say('أقصى حد ٣ كائنات، الأقدم مشي')}
+  return c;
+}
+
+/* ---------- network ---------- */
+const NET={send:()=>{},joined:false,online:false,isHost:false,leave:()=>{}};
+function loadScript(u){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error('load '+u));document.head.appendChild(e)})}
+
+async function startFirebase(isHost,code){
+  await loadScript(SDK+'firebase-app-compat.js');
+  await loadScript(SDK+'firebase-auth-compat.js');
+  await loadScript(SDK+'firebase-database-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+  const cred=await firebase.auth().signInAnonymously();
+  const uid=cred.user.uid;window.__uid=uid;
+  const db=firebase.database();
+  const room=db.ref('rooms/'+code);
+  const off=(await db.ref('.info/serverTimeOffset').once('value')).val()||0;
+  const srvNow=()=>Date.now()+off;
+  const listened={};
+  NET.online=true;
+  db.ref('.info/connected').on('value',s=>{NET.online=!!s.val();updateTag()});
+
+  const deliver=snap=>{
+    const m=snap.val();
+    if(!m||snap.key==='pres')return;
+    receive(m,snap.key);
+  };
+
+  if(isHost){
+    const meta=(await room.child('meta').once('value')).val();
+    if(meta&&meta.host!==uid)throw new Error('الكود ده مستخدم، جرّب تاني');
+    if(!meta)await room.child('meta').set({host:uid,ts:srvNow()});
+    NET.isHost=true;NET.joined=true;joined=true;
+    const armPres=u=>{const p=room.child('to/'+u+'/pres');p.onDisconnect().remove();p.set(true).catch(()=>{})};
+    const watch=u=>{
+      if(listened[u])return;listened[u]=1;
+      room.child('g/'+u).on('child_added',snap=>{deliver(snap);snap.ref.remove().catch(()=>{})});
+      armPres(u);
+    };
+    room.child('joinreq').on('child_added',async s=>{
+      const u=s.key;
+      if((await room.child('members/'+u).once('value')).exists()){room.child('joinreq/'+u).remove().catch(()=>{});return}
+      askAccept(u);
+    });
+    room.child('members').on('value',snap=>{
+      peerOnline=snap.exists()&&snap.numChildren()>0;
+      snap.forEach(ch=>watch(ch.key));
+      updateTag();
+    });
+    room.child('members').on('child_removed',()=>{say('صاحبك خرج من الغرفة',3000);updateTag()});
+    NET.send=m=>{
+      window.__tx=(window.__tx||0)+1;
+      const r=room.child('h').push({...m,ts:srvNow()});
+      setTimeout(()=>r.remove().catch(()=>{}),15000);
+    };
+    NET.leave=()=>room.remove();
+  }else{
+    const meta=(await room.child('meta').once('value')).val();
+    if(!meta)throw new Error('الغرفة مش موجودة');
+    await room.child('joinreq/'+uid).set({ts:srvNow()});
+    NET.isHost=false;
+    room.child('members/'+uid).on('value',s=>{
+      const inRoom=s.exists();
+      NET.joined=inRoom;
+      if(inRoom&&!joined){
+        joined=true;
+        room.child('h').on('child_added',deliver,e=>console.error('H_LISTEN',e.code));
+        room.child('to/'+uid).on('child_added',deliver);
+        room.child('to/'+uid+'/pres').on('value',v=>{peerOnline=v.exists();updateTag()});
+        goGame();
+      }
+      updateTag();
+    });
+    NET.send=m=>{window.__tx=(window.__tx||0)+1;return room.child('g/'+uid).push({...m,ts:srvNow()}).catch(e=>console.error('SEND_FAIL',e.code))};
+    NET.leave=async()=>{try{await room.child('g/'+uid).remove()}catch(e){}try{await room.child('members/'+uid).remove()}catch(e){}try{await room.child('joinreq/'+uid).remove()}catch(e){}};
+  }
+
+  // safety net: a light sweep picks up anything a realtime listener missed
+  setInterval(()=>{
+    if(!NET.joined)return;
+    if(isHost){
+      Object.keys(listened).forEach(u=>{
+        room.child('g/'+u).once('value').then(snap=>{
+          if(!snap.exists())return;
+          snap.forEach(msg=>deliver(msg));
+          snap.ref.remove().catch(()=>{});
+        }).catch(()=>{});
+      });
+    }else{
+      room.child('h').once('value').then(snap=>{
+        snap.forEach(msg=>deliver(msg));
+      }).catch(()=>{});
+    }
+  },1500);
+
+  updateTag();
+}
+
+function updateTag(){
+  if(!roomCode){tag.textContent='';return}
+  const who=NET.isHost?'أنا المضيف':'ضيف';
+  const st=!NET.online?'النت قطع':(NET.joined?(peerOnline?'متصل ✓':'مستني صاحبك'):'مستني القبول');
+  tag.innerHTML='<b>'+who+'</b> · غرفة '+roomCode+' · '+st;
+}
+
+/* ---------- UI: home / join / wait ---------- */
+function show(el){[home,joinScr,waitScr].forEach(s=>s.classList.add('hide'));if(el)el.classList.remove('hide')}
+function goGame(){
+  show(null);hud.classList.remove('hide');bar.classList.remove('hide');
+  buildBar();updateTag();
+}
+$('btnHost').onclick=async()=>{
+  roomCode=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  ROLE='L';
+  show(waitScr);$('codeBox').classList.remove('hide');$('waitTitle').textContent='الغرفة جاهزة';$('codeOut').textContent=roomCode;
+  $('waitSub').textContent='قول الكود لصاحبك… ولما يطلب يدخل هيظهرلك زر «قبول».';
+  try{await startFirebase(true,roomCode);goGame();say('الغرفة '+roomCode+' جاهزة',4000)}
+  catch(e){say('خطأ: '+e.message,4000);show(home)}
+};
+$('btnJoin').onclick=()=>{show(joinScr);$('codeIn').value='';setTimeout(()=>$('codeIn').focus(),100)};
+$('btnBack').onclick=()=>show(home);
+$('btnCancel').onclick=()=>{try{NET.leave()}catch(e){};roomCode='';joined=false;show(home)};
+$('btnGo').onclick=async()=>{
+  const code=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<4){say('الكود قصير');return}
+  roomCode=code;ROLE='R';
+  show(waitScr);$('waitTitle').textContent='مستني القبول';$('codeBox').classList.add('hide');
+  $('waitSub').textContent='بعتنا طلب دخول لغرفة '+code+'… استنى صاحبها يقبلك.';
+  try{await startFirebase(false,code)}
+  catch(e){say('مش عارف أدخل: '+e.message,4000);show(home)}
+};
+function askAccept(uid){
+  say('في حد عايز يدخل الغرفة — دوس قبول',60000);
+  const b=document.createElement('button');
+  b.className='btn';b.textContent='قبول';
+  b.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;width:auto;padding:12px 28px';
+  b.onclick=async()=>{
+    b.remove();
+    try{
+      await firebase.database().ref('rooms/'+roomCode+'/members/'+uid).set(true);
+      await firebase.database().ref('rooms/'+roomCode+'/joinreq/'+uid).remove();
+      say('صاحبك دخل الغرفة');
+    }catch(e){say('مش قادر أقبله: '+e.message)}
+  };
+  document.body.appendChild(b);
+}
+
+/* ---------- UI: game bar ---------- */
+const COLORS=['#f3f5ff','#ffd166','#06d6a0','#ef476f','#118ab2','#c98b5c','#a06cd5'];
+let color=COLORS[0], lw=5;
+
+function buildBar(){
+  const tools=$('rowTools'), actions=$('rowActions');
+  tools.innerHTML='';actions.innerHTML='';
+
+  COLORS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='sw'+(c===color?' on':'');b.style.background=c;
+    b.onclick=()=>{color=c;mode='draw';buildBar();hint('ارسم كائن صغير بصباعك')};
+    tools.appendChild(b);
+  });
+
+  const pick=document.createElement('button');pick.className='btn small ghost';pick.textContent='جاهز';
+  pick.style.cssText='flex:0 0 auto;max-width:none;padding:8px 14px;font-size:13px';
+  pick.onclick=openBuilt;tools.appendChild(pick);
+
+  const drawB=document.createElement('button');drawB.className='btn small ghost';drawB.textContent='ارسم';
+  drawB.onclick=()=>{mode='draw';buildBar();hint('ارسم كائن صغير بصباعك')};actions.appendChild(drawB);
+
+  const wakeB=document.createElement('button');wakeB.className='btn small';wakeB.textContent='صحّيه';
+  wakeB.onclick=wake;actions.appendChild(wakeB);
+
+  const clearB=document.createElement('button');clearB.className='btn small ghost';clearB.textContent='امسح';
+  clearB.onclick=()=>{strokes=[]};actions.appendChild(clearB);
+
+  hint(mode==='draw'?'ارسم بصباعك… أو اختار كائن جاهز':'دوس على الكائن تحطله رسالة أو فويس');
+}
+function hint(t){hintEl.textContent=t}
+
+function openBuilt(){
+  const veil=document.createElement('div');veil.id='veil';
+  const sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML='<h3>كائن جاهز</h3>';
+  const grid=document.createElement('div');grid.className='pick';
+  Object.keys(BUILT).forEach(k=>{
+    const b=document.createElement('button');
+    b.textContent={cat:'قطة',rabbit:'أرنب',chick:'كتكوت',frog:'ضفدع',teddy:'دبدوب',fish:'سمكة'}[k];
+    b.onclick=()=>{strokes=builtStrokes(k);close();say('دوس «صحّيه»')};
+    grid.appendChild(b);
+  });
+  sh.appendChild(grid);
+  const closeB=document.createElement('button');closeB.className='btn ghost';closeB.textContent='إلغاء';
+  closeB.onclick=close;sh.appendChild(closeB);
+  function close(){veil.remove();sh.remove()}
+  veil.onclick=close;
+  document.body.append(veil,sh);
+}
+function wake(){
+  if(!strokes.length){say('ارسم حاجة الأول أو اختار كائن جاهز');return}
+  const def=makeCreature(strokes);
+  addCreature({...def,x:W/2,y:H/2,vx:rnd(-60,60),vy:rnd(-60,60)});
+  strokes=[];mode='play';hint('امسكه أو زقّه ناحية حافة صاحبك');
+  say('صحي! امسكه أو اقرّب صباعك منه');
+}
+
+/* ---------- creature interaction ---------- */
+let drag=null;
+function hit(x,y){
+  for(let i=creatures.length-1;i>=0;i--){
+    const c=creatures[i];
+    if(Math.abs(x-c.x)<c.bw/2+10&&Math.abs(y-c.y)<c.bh/2+10)return c;
+  }
+  return null;
+}
+cv.addEventListener('touchstart',e=>{
+  const t=e.touches[0];onDown(t.clientX,t.clientY);
+},{passive:true});
+cv.addEventListener('touchmove',e=>{
+  const t=e.touches[0];onMove(t.clientX,t.clientY);e.preventDefault();
+},{passive:false});
+cv.addEventListener('touchend',e=>{onUp()},{passive:true});
+cv.addEventListener('mousedown',e=>onDown(e.clientX,e.clientY));
+cv.addEventListener('mousemove',e=>onMove(e.clientX,e.clientY));
+cv.addEventListener('mouseup',e=>onUp());
+
+let drawPt=null, moved=false;
+function onDown(x,y){
+  ptr.x=x;ptr.y=y;ptr.down=true;
+  if(mode==='draw'){drawPt={color,w:lw,fill:'',pts:[[x,y]]};strokes.push(drawPt);moved=false;return}
+  const c=hit(x,y);
+  if(c){drag={c,x0:x,y0:y,t0:now(),lastX:x,lastY:y,vx:0,vy:0};c.held=true;c.hx=x;c.hy=y;moved=false}
+}
+function onMove(x,y){
+  ptr.x=x;ptr.y=y;
+  if(mode==='draw'&&drawPt){drawPt.pts.push([x,y]);moved=true;return}
+  if(drag){
+    const c=drag.c;
+    c.hx=x;c.hy=y;
+    const dt=Math.max(8,now()-drag.t0);
+    c.vx=(x-drag.lastX)/(dt/1000);c.vy=(y-drag.lastY)/(dt/1000);
+    drag.lastX=x;drag.lastY=y;drag.t0=now();
+    if(Math.hypot(x-drag.x0,y-drag.y0)>12)moved=true;
+  }
+}
+function onUp(){
+  ptr.down=false;
+  if(mode==='draw'){drawPt=null;return}
+  if(drag){
+    const c=drag.c;c.held=false;
+    if(!moved){openCreature(c);drag=null;return}
+    c.state='fly';
+    c.vx=clamp(c.vx,-1600,1600);c.vy=clamp(c.vy,-1600,1600);
+    drag=null;
+  }
+}
+function openCreature(c){
+  const veil=document.createElement('div');veil.id='veil';
+  const sh=document.createElement('div');sh.className='sheet';
+  const h3=document.createElement('h3');
+  h3.textContent=(c.msg?('رسالة: '+c.msg):'الكائن');
+  sh.appendChild(h3);
+
+  if(c.voice){
+    const play=document.createElement('button');play.className='btn';play.textContent='🔊 اسمع الفويس';
+    play.onclick=()=>{try{const a=new Audio('data:'+c.voice.mime+';base64,'+c.voice.data);a.play()}catch(e){say('مش قادر أشغّل الصوت')}};
+    sh.appendChild(play);
+  }
+
+  const row=document.createElement('div');row.className='row';
+  const inp=document.createElement('input');inp.type='text';inp.maxLength=MAXTEXT;inp.placeholder='رسالة قصيرة (٦٠ حرف)';inp.value=c.msg||'';
+  const sendT=document.createElement('button');sendT.className='btn';sendT.textContent='حط الرسالة';
+  sendT.onclick=()=>{c.msg=inp.value.slice(0,MAXTEXT);c.bubble=c.msg;c.bT=now()+2500;close();say('الرسالة اتحطت — زقّه لصاحبك')};
+  row.append(inp,sendT);sh.appendChild(row);
+
+  const recRow=document.createElement('div');recRow.className='row';
+  const rec=document.createElement('button');rec.className='btn rec';rec.textContent='🎙 سجّل فويس (٢٠ ث)';
+  recRow.appendChild(rec);sh.appendChild(recRow);
+
+  const danceRow=document.createElement('div');danceRow.className='row';
+  [['ارقص','spin'],['نطّ','jump'],['اتنطّط','wiggle']].forEach(([label,kind])=>{
+    const b=document.createElement('button');b.className='btn ghost';b.textContent=label;
+    b.onclick=()=>{dance(c,kind);close()};danceRow.appendChild(b);
+  });
+  sh.appendChild(danceRow);
+
+  const del=document.createElement('button');del.className='btn ghost';del.textContent='شيله من عندي';
+  del.onclick=()=>{c.state='gone';close()};sh.appendChild(del);
+
+  const closeB=document.createElement('button');closeB.className='btn ghost';closeB.textContent='تمام';
+  closeB.onclick=close;sh.appendChild(closeB);
+
+  rec.onclick=async()=>{
+    if(c.voice){c.voice=null}
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const mime=['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+      const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:undefined);
+      const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      mr.onstop=async()=>{
+        stream.getTracks().forEach(t=>t.stop());
+        const blob=new Blob(chunks,{type:mr.mimeType||'audio/mp4'});
+        const b64=await blobToB64(blob);
+        if(b64.length>160000){say('الفويس طويل شوية — جرّب أقصر',3500);rec.textContent='🎙 سجّل فويس (٢٠ ث)';return}
+        c.voice={mime:(mr.mimeType||'audio/mp4').split(';')[0],data:b64};
+        say('الفويس اتسجل ✓');
+        rec.textContent='🎙 سجّل تاني';
+      };
+      mr.start();rec.textContent='⏹ وقف التسجيل';
+      rec.onclick=()=>{mr.stop();rec.onclick=null};
+      setTimeout(()=>{try{if(mr.state==='recording')mr.stop()}catch(e){}},MAXVOICE);
+    }catch(e){say('مش قادر أسجل: '+e.message,4000)}
+  };
+
+  function close(){veil.remove();sh.remove()}
+  veil.onclick=close;
+  document.body.append(veil,sh);
+}
+function blobToB64(blob){
+  return new Promise(res=>{
+    const r=new FileReader();
+    r.onload=()=>res(String(r.result).split(',')[1]||'');
+    r.readAsDataURL(blob);
+  });
+}
+function dance(c,kind){
+  const t0=now();
+  if(kind==='spin'){
+    const iv=setInterval(()=>{
+      const k=(now()-t0)/900;
+      c.x=clamp(c.x+Math.sin(k*8)*6,60,W-60);
+      if(k>1.2){clearInterval(iv);c.vx=rnd(-60,60)}
+    },30);
+  }else if(kind==='jump'){
+    let n=0;const iv=setInterval(()=>{c.y-=9;if(++n>8){clearInterval(iv);c.vy=-40;c.state='fly'}},26);
+  }else{
+    c.vy=-60;c.vx=rnd(-120,120);c.state='fly';
+  }
+  say('😂');
+}
+
+/* ---------- top buttons ---------- */
+$('mute').onclick=()=>{
+  const m=!mute();localStorage.setItem('fc_mute',m?'1':'0');
+  $('mute').textContent=m?'مكتوم':'صوت';
+};
+$('mute').textContent=mute()?'مكتوم':'صوت';
+$('leave').onclick=()=>{
+  try{NET.leave()}catch(e){}
+  roomCode='';joined=false;peerOnline=false;creatures=[];strokes=[];
+  hud.classList.add('hide');bar.classList.add('hide');
+  show(home);
+};
+addEventListener('beforeunload',()=>{try{NET.leave()}catch(e){}});
+
+/* ---------- audio unlock (iOS) ---------- */
+document.addEventListener('touchstart',function unlock(){
+  try{const a=new Audio();a.src='data:audio/mp4;base64,';a.play().catch(()=>{})}catch(e){}
+  document.removeEventListener('touchstart',unlock);
+},{passive:true});
+
+/* ---------- test hooks (harmless in production) ---------- */
+window.__fc={
+  state:()=>({room:roomCode,role:ROLE,joined:NET.joined,peerOnline,creatures:creatures.length,mode}),
+  built:k=>{strokes=builtStrokes(k);wake()},
+  push:(vx)=>{const c=creatures[0];if(c){c.state='walk';c.x=vx>0?W-70:70;c.y=H/2;c.vx=vx}},
+  send:()=>{const c=creatures[0];if(c){c.state='walk';if(ROLE==='L'){c.vx=600;c.x=W-40}else{c.vx=-600;c.x=40}}},
+  code:()=>roomCode,
+  uid:()=>window.__uid||'',
+  tx:()=>window.__tx||0,
+  rx:()=>window.__rx||0,
+  msg:t=>{const c=creatures[0];if(c){c.msg=t;c.bubble=t;c.bT=Date.now()+8000}},
+  menu:()=>{if(creatures[0])openCreature(creatures[0])},
+  accept:()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='قبول');if(b)b.click();return !!b}
+};
+
+render();
+})();
+</script>
+</body>
+</html>
